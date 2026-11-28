@@ -55,9 +55,19 @@ def variante(profilo, nome, body, modello):
     if profilo == "ollama":
         if '"""' in body:
             raise ValueError(f"Delimitatore SYSTEM presente nel testo di {nome}")
+        turno = ""
+        esempio = ""
+        if nome == "dnd-master":
+            turno = ("\nSe parlano più giocatori, rivolgiti a loro al plurale. Per la prima scena descrivi "
+                     "un dettaglio visibile e un fatto che cambia. Riserva l'ultima frase alla scelta del gruppo. "
+                     "Lascia che siano i giocatori a dire come reagiscono.\n")
+            esempio = ("MESSAGE user Siamo alla prima partita. Apri una scena breve in biblioteca per noi due.\n"
+                       "MESSAGE assistant Sulla scrivania del bibliotecario trovate un libro aperto, "
+                       "con una pagina ancora bagnata. Una goccia risale dalla carta e sparisce nel soffitto. "
+                       "Che cosa fate?\n")
         return (f'FROM {modello}\nPARAMETER num_ctx 8192\nSYSTEM """{PREFISSO}\n'
                 'Lavora un turno alla volta. Quando manca una fonte, distingui i dati forniti dalle ipotesi.\n\n'
-                f'{body}\n"""\n')
+                f'{body}\n{turno}"""\n{esempio}')
     return (f"# Istruzioni per ChatGPT\n\n{PREFISSO}\n"
             "Usa questa procedura per la richiesta di gioco. Se la conversazione riprende da un'altra chat, "
             "usa il riepilogo che l'utente fornisce. In gioco fermati quando la scelta passa al giocatore.\n\n"
